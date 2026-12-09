@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { toCleanMusicSlug } from '../data/musicTracks';
+import { stripLocaleSlug } from '../lib/content';
 
 interface Props {
   lesson: CollectionEntry<'music'>;
@@ -18,7 +18,7 @@ const {
   tags,
 } = lesson.data;
 
-const cleanSlug = toCleanMusicSlug(lesson.id);
+const cleanSlug = stripLocaleSlug(lesson.id);
 const transitionKey = cleanSlug.replace(/\//g, '-');
 const lessonUrl = `/pt/musica/${cleanSlug}`;
 const unitLabel = track === 'contrabaixo' ? 'Aula' : 'Módulo';

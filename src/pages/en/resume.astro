@@ -40,7 +40,7 @@ const lang = 'en';
     </div>
 
     <!-- Contact & Links Bar -->
-    <div class="glass-panel rounded-lg p-3.5 sm:p-4 mb-8 flex flex-col sm:flex-row flex-wrap sm:items-center justify-between gap-3 text-xs font-mono">
+    <div class="card card-border bg-base-200/30 border-base-content/10 p-3.5 sm:p-4 mb-8 flex flex-col sm:flex-row flex-wrap sm:items-center justify-between gap-3 text-xs font-mono">
       <a href={`mailto:${profile.email}`} class="text-base-content/80 hover:text-primary transition-colors flex items-center gap-1.5 break-words">
         <span>✉</span> {profile.email}
       </a>
@@ -72,7 +72,7 @@ const lang = 'en';
       </h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {profile.skills.map((skillGroup) => (
-          <div class="glass-panel rounded-lg p-3.5 border border-base-content/10">
+          <div class="card card-border bg-base-200/30 border-base-content/10 p-3.5">
             <h3 class="text-xs font-semibold text-primary mb-2">
               {skillGroup.category.en}
             </h3>
@@ -141,19 +141,19 @@ const lang = 'en';
         Engineering Principles
       </h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-base-content/80">
-        <div class="glass-panel rounded-lg p-3.5 border border-base-content/10">
+        <div class="card card-border bg-base-200/30 border-base-content/10 p-3.5">
           <strong class="text-base-content block mb-1">Developer Ergonomics with uv</strong>
           Fast build cycles and deterministic environments mean fewer CI bottlenecks and higher team velocity.
         </div>
-        <div class="glass-panel rounded-lg p-3.5 border border-base-content/10">
+        <div class="card card-border bg-base-200/30 border-base-content/10 p-3.5">
           <strong class="text-base-content block mb-1">Strict Type Safety</strong>
           Catching contract regressions at compile-time prevents catastrophic runtime bugs in production APIs.
         </div>
-        <div class="glass-panel rounded-lg p-3.5 border border-base-content/10">
+        <div class="card card-border bg-base-200/30 border-base-content/10 p-3.5">
           <strong class="text-base-content block mb-1">Database-First Query Design</strong>
           Proper indices and targeted ORM prefetching are far more effective than throwing hardware at slow queries.
         </div>
-        <div class="glass-panel rounded-lg p-3.5 border border-base-content/10">
+        <div class="card card-border bg-base-200/30 border-base-content/10 p-3.5">
           <strong class="text-base-content block mb-1">Pragmatic Modularity</strong>
           Clear boundaries and testable services without over-engineering speculative abstractions prematurely.
         </div>

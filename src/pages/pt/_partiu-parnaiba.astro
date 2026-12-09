@@ -7,7 +7,7 @@ import '../../styles/global.css';
 <html lang="pt-BR" class="h-full w-full overflow-hidden">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0a2540">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>Partiu Parnaíba - Contagem Regressiva</title>
@@ -287,7 +287,6 @@ import '../../styles/global.css';
     const target = new Date("2026-11-27T08:00:00-03:00");
     const monthStart = new Date("2026-11-01T00:00:00-03:00");
 
-    const elClock = document.getElementById("clock");
     const elDays = document.getElementById("days");
     const elHours = document.getElementById("hours");
     const elMinutes = document.getElementById("minutes");
@@ -337,7 +336,6 @@ import '../../styles/global.css';
 
     function updateTimer() {
       const teresina = getTeresinaParts();
-      if (elClock) elClock.textContent = teresina.formatted;
       updateAtmosphere(teresina.hours);
 
       const now = new Date();
@@ -490,18 +488,6 @@ import '../../styles/global.css';
       if (isPlaying) stopSound();
       else startSound();
     }, { passive: false });
-
-    // Primeiro toque em qualquer parte da tela também ativa o som
-    document.addEventListener("click", (e) => {
-      if (!isPlaying && e.target !== btnAudio && !btnAudio?.contains(e.target as Node)) {
-        startSound();
-      }
-    }, { once: true });
-    document.addEventListener("touchend", (e) => {
-      if (!isPlaying && e.target !== btnAudio && !btnAudio?.contains(e.target as Node)) {
-        startSound();
-      }
-    }, { once: true });
   </script>
 </body>
 </html>

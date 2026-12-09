@@ -1,43 +1,37 @@
 ---
 import SearchModal from './SearchModal.astro';
+import { resolveLocaleNavigation } from '../lib/i18n-routes';
 
 interface Props {
   lang: 'pt' | 'en';
+  switchLangUrl?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, switchLangUrl: providedSwitchUrl } = Astro.props;
 
-// Determine current URL path
 const pathname = Astro.url.pathname;
+const switchLangUrl =
+  providedSwitchUrl ?? resolveLocaleNavigation(pathname, lang).switchLangUrl;
 
-// Generate corresponding target link for switching language
-let switchLangUrl = lang === 'pt' ? '/en' : '/pt';
-if (pathname.includes('/blog')) {
-  switchLangUrl = lang === 'pt' ? '/en/blog' : '/pt/blog';
-} else if (pathname.includes('/notas') || pathname.includes('/notes')) {
-  switchLangUrl = lang === 'pt' ? '/en/notes' : '/pt/notas';
-} else if (pathname.includes('/projetos') || pathname.includes('/projects')) {
-  switchLangUrl = lang === 'pt' ? '/en/projects' : '/pt/projetos';
-}
-
-const navLinks = lang === 'pt'
-  ? [
-      { name: 'Início', href: '/pt' },
-      { name: 'Projetos', href: '/pt/projetos' },
-      { name: 'Serviços', href: '/pt/servicos' },
-      { name: 'Blog', href: '/pt/blog' },
-      { name: 'Notas', href: '/pt/notas' },
-    ]
-  : [
-      { name: 'Home', href: '/en' },
-      { name: 'Projects', href: '/en/projects' },
-      { name: 'Resume', href: '/en/resume' },
-      { name: 'Blog', href: '/en/blog' },
-      { name: 'Notes', href: '/en/notes' },
-    ];
+const navLinks =
+  lang === 'pt'
+    ? [
+        { name: 'Início', href: '/pt' },
+        { name: 'Projetos', href: '/pt/projetos' },
+        { name: 'Serviços', href: '/pt/servicos' },
+        { name: 'Blog', href: '/pt/blog' },
+        { name: 'Notas', href: '/pt/notas' },
+      ]
+    : [
+        { name: 'Home', href: '/en' },
+        { name: 'Projects', href: '/en/projects' },
+        { name: 'Resume', href: '/en/resume' },
+        { name: 'Blog', href: '/en/blog' },
+        { name: 'Notes', href: '/en/notes' },
+      ];
 ---
 
-<header class="sticky top-0 z-50 w-full bg-base-100 border-b border-base-content/10 transition-colors">
+<header class="sticky top-0 z-40 w-full bg-base-100 border-b border-base-content/10 transition-colors">
   <div class="max-w-4xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2">
     <!-- Brand / Logo -->
     <a href={lang === 'pt' ? '/pt' : '/en'} data-astro-prefetch="hover" class="flex items-center gap-2 group min-w-0">
@@ -47,13 +41,14 @@ const navLinks = lang === 'pt'
     </a>
 
     <!-- Desktop Navigation -->
-    <nav class="hidden md:flex items-center gap-1">
+    <nav class="hidden md:flex items-center gap-1" aria-label={lang === 'pt' ? 'Navegação principal' : 'Primary navigation'}>
       {navLinks.map((link) => {
         const isActive = pathname === link.href || (link.href !== '/pt' && link.href !== '/en' && pathname.startsWith(link.href));
         return (
           <a
             href={link.href}
             data-astro-prefetch="hover"
+            aria-current={isActive ? 'page' : undefined}
             class:list={[
               'px-3 py-1.5 text-xs font-medium rounded-md transition-colors',
               isActive
@@ -87,15 +82,16 @@ const navLinks = lang === 'pt'
       <!-- Dark / Light Theme Toggle -->
       <button
         id="theme-toggle"
+        type="button"
         class="btn btn-ghost btn-square btn-xs border border-base-content/15 text-base-content/70 hover:text-base-content"
-        aria-label="Toggle theme"
+        aria-label={lang === 'pt' ? 'Alternar tema claro/escuro' : 'Toggle light/dark theme'}
       >
         <!-- Sun icon -->
-        <svg id="theme-sun" class="w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg id="theme-sun" class="w-3.5 h-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
         </svg>
         <!-- Moon icon -->
-        <svg id="theme-moon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg id="theme-moon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
         </svg>
       </button>
@@ -105,41 +101,52 @@ const navLinks = lang === 'pt'
         id="mobile-menu-trigger"
         type="button"
         class="btn btn-ghost btn-square btn-xs border border-base-content/15 md:hidden"
-        aria-label="Toggle navigation menu"
+        aria-label={lang === 'pt' ? 'Abrir menu de navegação' : 'Open navigation menu'}
         aria-expanded="false"
         aria-controls="mobile-menu-drawer"
       >
-        <!-- Hamburger icon -->
-        <svg id="mobile-menu-hamburger" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg id="mobile-menu-hamburger" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
-        <!-- Close (X) icon -->
-        <svg id="mobile-menu-close" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg id="mobile-menu-close" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
     </div>
   </div>
 
-  <!-- Mobile Menu Drawer (Drops down directly below sticky header) -->
-  <div
+  <!-- Native Modal Mobile Navigation Menu -->
+  <dialog
     id="mobile-menu-drawer"
-    class="fixed inset-x-0 top-16 bottom-0 z-40 hidden md:hidden bg-black/60 backdrop-blur-sm transition-all"
-    role="dialog"
-    aria-modal="true"
+    class="modal modal-top md:hidden"
+    closedby="any"
     aria-label={lang === 'pt' ? 'Menu de navegação móvel' : 'Mobile navigation menu'}
   >
-    <div
-      id="mobile-menu-panel"
-      class="w-full bg-base-100 border-b border-base-content/15 shadow-2xl p-5 flex flex-col gap-4 animate-in slide-in-from-top duration-200"
-    >
-      <nav class="flex flex-col space-y-1">
+    <div class="modal-box w-full max-w-none rounded-none rounded-b-xl bg-base-100 border-b border-base-content/15 shadow-2xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between pb-3 border-b border-base-content/10">
+        <span class="font-mono text-xs font-bold text-base-content">M/A · Mateus Alves</span>
+        <form method="dialog">
+          <button
+            type="submit"
+            autofocus
+            class="btn btn-ghost btn-square btn-xs border border-base-content/15"
+            aria-label={lang === 'pt' ? 'Fechar menu' : 'Close menu'}
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <nav class="flex flex-col space-y-1" aria-label={lang === 'pt' ? 'Links de navegação' : 'Navigation links'}>
         {navLinks.map((link) => {
           const isActive = pathname === link.href || (link.href !== '/pt' && link.href !== '/en' && pathname.startsWith(link.href));
           return (
             <a
               href={link.href}
               data-astro-prefetch="tap"
+              aria-current={isActive ? 'page' : undefined}
               class:list={[
                 'px-4 py-3 rounded-lg text-sm font-medium transition-colors flex items-center justify-between',
                 isActive
@@ -170,7 +177,11 @@ const navLinks = lang === 'pt'
         </a>
       </div>
     </div>
-  </div>
+
+    <form method="dialog" class="modal-backdrop">
+      <button type="submit">{lang === 'pt' ? 'Fechar menu' : 'Close menu'}</button>
+    </form>
+  </dialog>
 </header>
 
 <script>
@@ -193,72 +204,51 @@ const navLinks = lang === 'pt'
     const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
     updateThemeIcons(currentTheme);
 
-    themeToggle?.addEventListener('click', () => {
-      const activeTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', activeTheme);
-      localStorage.setItem('theme', activeTheme);
-      updateThemeIcons(activeTheme);
-    });
+    if (themeToggle && themeToggle.dataset.initialized !== 'true') {
+      themeToggle.dataset.initialized = 'true';
+      themeToggle.addEventListener('click', () => {
+        const activeTheme =
+          document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', activeTheme);
+        localStorage.setItem('theme', activeTheme);
+        updateThemeIcons(activeTheme);
+      });
+    }
 
-    // 2. Mobile Menu Drawer
+    // 2. Native <dialog> Mobile Menu
     const menuTrigger = document.getElementById('mobile-menu-trigger');
-    const drawer = document.getElementById('mobile-menu-drawer');
+    const drawer = document.getElementById('mobile-menu-drawer') as HTMLDialogElement | null;
     const hamburgerIcon = document.getElementById('mobile-menu-hamburger');
     const closeIcon = document.getElementById('mobile-menu-close');
 
-    if (!menuTrigger || !drawer) return;
+    if (!menuTrigger || !drawer || drawer.dataset.initialized === 'true') return;
+    drawer.dataset.initialized = 'true';
 
-    function openMenu() {
-      drawer?.classList.remove('hidden');
-      hamburgerIcon?.classList.add('hidden');
-      closeIcon?.classList.remove('hidden');
-      menuTrigger?.setAttribute('aria-expanded', 'true');
-      document.body.classList.add('overflow-hidden');
+    function syncMenuState(isOpen: boolean) {
+      hamburgerIcon?.classList.toggle('hidden', isOpen);
+      closeIcon?.classList.toggle('hidden', !isOpen);
+      menuTrigger?.setAttribute('aria-expanded', String(isOpen));
     }
 
-    function closeMenu() {
-      drawer?.classList.add('hidden');
-      hamburgerIcon?.classList.remove('hidden');
-      closeIcon?.classList.add('hidden');
-      menuTrigger?.setAttribute('aria-expanded', 'false');
-      document.body.classList.remove('overflow-hidden');
-    }
-
-    menuTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = !drawer.classList.contains('hidden');
-      if (isOpen) {
-        closeMenu();
+    menuTrigger.addEventListener('click', () => {
+      if (drawer.open) {
+        drawer.close();
       } else {
-        openMenu();
+        drawer.showModal();
+        syncMenuState(true);
       }
     });
 
-    // Tap outside (on backdrop) to close
-    drawer.addEventListener('click', (e) => {
-      if (e.target === drawer) {
-        closeMenu();
-      }
+    drawer.addEventListener('close', () => {
+      syncMenuState(false);
     });
 
-    // Close when tapping any link
     drawer.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => {
-        closeMenu();
+        drawer.close();
       });
-    });
-
-    // Close on ESC
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !drawer.classList.contains('hidden')) {
-        closeMenu();
-      }
     });
   }
 
-  // Initial load
-  setupHeaderScripts();
-
-  // On View Transition navigation
-  document.addEventListener('astro:after-swap', setupHeaderScripts);
+  document.addEventListener('astro:page-load', setupHeaderScripts);
 </script>

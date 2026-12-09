@@ -3,13 +3,10 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import MusicLessonCard from '../../../components/MusicLessonCard.astro';
 import { profile } from '../../../data/profile';
 import { ORDERED_MUSIC_TRACKS } from '../../../data/musicTracks';
-import { getCollection } from 'astro:content';
+import { getPublishedMusic } from '../../../lib/content';
 
 const lang = 'pt';
-const lessons = await getCollection(
-  'music',
-  (entry) => entry.data.lang === lang && !entry.data.draft
-);
+const lessons = await getPublishedMusic(lang);
 
 const lessonsByTrack = ORDERED_MUSIC_TRACKS.map((track) => {
   const items = lessons

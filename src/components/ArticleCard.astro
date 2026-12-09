@@ -1,4 +1,6 @@
 ---
+import { stripLocaleSlug } from '../lib/content';
+
 interface Props {
   article: {
     id: string;
@@ -23,7 +25,7 @@ const formattedDate = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : 'en-US',
   day: 'numeric',
 }).format(new Date(pubDate));
 
-const cleanSlug = article.id.replace(/^(pt\/|en\/)/, '').replace(/\.(md|mdx)$/, '');
+const cleanSlug = stripLocaleSlug(article.id);
 const articleUrl = `/${lang}/blog/${cleanSlug}`;
 ---
 

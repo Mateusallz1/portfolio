@@ -1,43 +1,21 @@
-# Astro Starter Kit: Minimal
+# Mateus Alves — Portfólio (`gonzatools.com.br`)
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Site estático bilíngue (`pt` / `en`) construído com **Astro 7**, **TypeScript**, **Tailwind CSS 4**, **DaisyUI 5**, **MDX** e **React 19** (islands interativas sob demanda).
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Visão Geral
 
-## 🚀 Project Structure
+- **Árvore `pt`:** `/pt`, `/pt/projetos`, `/pt/servicos`, `/pt/blog`, `/pt/notas`, `/pt/musica` e `/pt/rss.xml`.
+- **Árvore `en`:** `/en`, `/en/projects`, `/en/resume`, `/en/blog`, `/en/notes` e `/en/rss.xml`.
+- **Busca client-side:** índice estático único gerado em `/search-index.json`, carregado sob demanda em modal `<dialog>` nativo (`Cmd+K` / `Ctrl+K`) com navegação por teclado e renderização DOM segura.
+- **Conteúdo tipado:** Content Collections (`articles`, `notes`, `projects`, `music`) validadas por Zod em [src/content.config.ts](src/content.config.ts) e filtradas contra rascunhos via [src/lib/content.ts](src/lib/content.ts).
+- **Documentação de arquitetura:** [docs/portfolio-architecture.md](docs/portfolio-architecture.md).
 
-Inside of your Astro project, you'll see the following folders and files:
+## Comandos
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Comando | Ação |
+| :--- | :--- |
+| `npm ci` | Instala dependências exatas do `package-lock.json` |
+| `npm run dev` | Inicia o servidor local em `http://localhost:4321` |
+| `npm run check` | Executa checagem estática do Astro e TypeScript |
+| `npm run build` | Gera o site estático e `/search-index.json` em `./dist/` |
+| `npm run preview` | Pré-visualiza o build de produção localmente |

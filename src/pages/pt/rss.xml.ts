@@ -1,20 +1,17 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
 import { profile } from '../../data/profile';
+import { getPublishedArticles, stripLocaleSlug } from '../../lib/content';
 import type { APIContext } from 'astro';
 
 export async function GET(context: APIContext) {
-  const articles = await getCollection('articles');
-  const ptArticles = articles
-    .filter((a) => a.data.lang === 'pt')
-    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  const ptArticles = await getPublishedArticles('pt');
 
   return rss({
     title: `${profile.name} · Artigos Técnicos (PT)`,
     description: profile.bio.pt,
     site: context.site?.toString() || 'https://gonzatools.com.br',
     items: ptArticles.map((article) => {
-      const slug = article.id.replace(/^(pt\/)/, '').replace(/\.(md|mdx)$/, '');
+      const slug = stripLocaleSlug(article.id);
       return {
         title: article.data.title,
         pubDate: article.data.pubDate,

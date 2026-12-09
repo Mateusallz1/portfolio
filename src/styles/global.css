@@ -28,6 +28,16 @@
     display: block;
     max-width: 100%;
   }
+
+  /* Prevent background page scroll chaining behind native modal dialogs */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
 }
 
 /* Minimalist Editorial Helpers */

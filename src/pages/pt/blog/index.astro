@@ -2,13 +2,10 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ArticleCard from '../../../components/ArticleCard.astro';
 import { profile } from '../../../data/profile';
-import { getCollection } from 'astro:content';
+import { getPublishedArticles } from '../../../lib/content';
 
 const lang = 'pt';
-const allArticles = await getCollection('articles');
-const ptArticles = allArticles
-  .filter((a) => a.data.lang === lang)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const ptArticles = await getPublishedArticles(lang);
 ---
 
 <BaseLayout

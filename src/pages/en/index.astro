@@ -4,29 +4,20 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import NoteCard from '../../components/NoteCard.astro';
 import { profile } from '../../data/profile';
-import { getCollection } from 'astro:content';
+import {
+  getProjects,
+  getPublishedArticles,
+  getPublishedNotes,
+} from '../../lib/content';
 
 const lang = 'en';
 
-// Fetch projects
-const allProjects = await getCollection('projects');
-const enProjects = allProjects
-  .filter((p) => p.data.lang === lang && p.data.featured)
-  .sort((a, b) => a.data.order - b.data.order);
-
-// Fetch articles
-const allArticles = await getCollection('articles');
-const enArticles = allArticles
-  .filter((a) => a.data.lang === lang && a.data.featured)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+// Fetch featured projects, published articles, and notes
+const enProjects = await getProjects(lang, { featuredOnly: true });
+const enArticles = (await getPublishedArticles(lang))
+  .filter((a) => a.data.featured)
   .slice(0, 2);
-
-// Fetch notes
-const allNotes = await getCollection('notes');
-const enNotes = allNotes
-  .filter((n) => n.data.lang === lang)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 4);
+const enNotes = (await getPublishedNotes(lang)).slice(0, 4);
 ---
 
 <BaseLayout

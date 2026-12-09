@@ -30,6 +30,9 @@ export default defineConfig({
     mdx(),
     react(),
     sitemap({
+      filter: (page) =>
+        page !== 'https://gonzatools.com.br/' &&
+        !page.includes('/partiu-parnaiba'),
       i18n: {
         defaultLocale: 'pt',
         locales: {

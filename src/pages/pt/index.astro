@@ -4,35 +4,22 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import NoteCard from '../../components/NoteCard.astro';
 import { profile } from '../../data/profile';
-import { getCollection } from 'astro:content';
+import {
+  getProjects,
+  getPublishedArticles,
+  getPublishedMusic,
+  getPublishedNotes,
+} from '../../lib/content';
 
 const lang = 'pt';
 
-// Fetch projects
-const allProjects = await getCollection('projects');
-const ptProjects = allProjects
-  .filter((p) => p.data.lang === lang && p.data.featured)
-  .sort((a, b) => a.data.order - b.data.order);
-
-// Fetch articles
-const allArticles = await getCollection('articles');
-const ptArticles = allArticles
-  .filter((a) => a.data.lang === lang && a.data.featured)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+// Fetch featured projects, published articles, notes, and music lessons
+const ptProjects = await getProjects(lang, { featuredOnly: true });
+const ptArticles = (await getPublishedArticles(lang))
+  .filter((a) => a.data.featured)
   .slice(0, 2);
-
-// Fetch notes
-const allNotes = await getCollection('notes');
-const ptNotes = allNotes
-  .filter((n) => n.data.lang === lang)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 4);
-
-// Fetch music studies (outside engineering)
-const ptMusicLessons = await getCollection(
-  'music',
-  (entry) => entry.data.lang === lang && !entry.data.draft
-);
+const ptNotes = (await getPublishedNotes(lang)).slice(0, 4);
+const ptMusicLessons = await getPublishedMusic(lang);
 ---
 
 <BaseLayout
