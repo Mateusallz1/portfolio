@@ -1,34 +1,57 @@
 ---
 import { profile } from '../data/profile';
+import type { AlternateUrls } from '../lib/i18n-routes';
 
 interface Props {
   title: string;
   description: string;
   image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   type?: 'website' | 'article';
   publishDate?: Date;
   tags?: string[];
   lang: 'pt' | 'en';
+  alternateUrls?: AlternateUrls;
 }
 
 const {
   title,
   description,
   image = '/og-image.png',
+  imageWidth,
+  imageHeight,
   type = 'website',
   publishDate,
   tags = [],
   lang,
+  alternateUrls,
 } = Astro.props;
+
+function inferImageMimeType(pathname: string): string | null {
+  const lower = pathname.toLowerCase();
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  if (lower.endsWith('.avif')) return 'image/avif';
+  return null;
+}
 
 // Determine absolute canonical URL & absolute OpenGraph image URL
 const siteBase = Astro.site ?? new URL('https://gonzatools.com.br');
 const canonicalURL = new URL(Astro.url.pathname, siteBase);
 const socialImageURL = new URL(image, siteBase);
+const socialImageMime = inferImageMimeType(socialImageURL.pathname);
+const resolvedWidth = imageWidth ?? (image === '/og-image.png' ? 1200 : undefined);
+const resolvedHeight = imageHeight ?? (image === '/og-image.png' ? 630 : undefined);
 
 const pageTitle = title.includes(profile.name) ? title : `${title} · ${profile.name}`;
 const locale = lang === 'pt' ? 'pt_BR' : 'en_US';
+const hasBothLocales = Boolean(alternateUrls?.pt && alternateUrls?.en);
 const alternateLocale = lang === 'pt' ? 'en_US' : 'pt_BR';
+const ptHref = alternateUrls?.pt ? new URL(alternateUrls.pt, siteBase).href : null;
+const enHref = alternateUrls?.en ? new URL(alternateUrls.en, siteBase).href : null;
+const xDefaultHref = ptHref ?? enHref;
 ---
 
 <!-- Primary Meta Tags -->
@@ -38,6 +61,11 @@ const alternateLocale = lang === 'pt' ? 'en_US' : 'pt_BR';
 <meta name="author" content={profile.name} />
 <link rel="canonical" href={canonicalURL.href} />
 
+<!-- Alternate Language Links (hreflang) -->
+{ptHref && <link rel="alternate" hreflang="pt-BR" href={ptHref} />}
+{enHref && <link rel="alternate" hreflang="en-US" href={enHref} />}
+{hasBothLocales && xDefaultHref && <link rel="alternate" hreflang="x-default" href={xDefaultHref} />}
+
 <!-- OpenGraph / Facebook / LinkedIn / WhatsApp -->
 <meta property="og:site_name" content={profile.name} />
 <meta property="og:type" content={type} />
@@ -46,12 +74,12 @@ const alternateLocale = lang === 'pt' ? 'en_US' : 'pt_BR';
 <meta property="og:description" content={description} />
 <meta property="og:image" content={socialImageURL.href} />
 <meta property="og:image:secure_url" content={socialImageURL.href} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+{resolvedWidth && <meta property="og:image:width" content={String(resolvedWidth)} />}
+{resolvedHeight && <meta property="og:image:height" content={String(resolvedHeight)} />}
 <meta property="og:image:alt" content={pageTitle} />
-<meta property="og:image:type" content="image/png" />
+{socialImageMime && <meta property="og:image:type" content={socialImageMime} />}
 <meta property="og:locale" content={locale} />
-<meta property="og:locale:alternate" content={alternateLocale} />
+{hasBothLocales && <meta property="og:locale:alternate" content={alternateLocale} />}
 
 <!-- Article-Specific OpenGraph Tags -->
 {type === 'article' && (

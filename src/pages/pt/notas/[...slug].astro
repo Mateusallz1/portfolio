@@ -1,16 +1,15 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { profile } from '../../../data/profile';
+import { getPublishedNotes, stripLocaleSlug } from '../../../lib/content';
 
 export async function getStaticPaths() {
-  const notes = await getCollection('notes');
-  return notes
-    .filter((entry) => entry.data.lang === 'pt')
-    .map((entry) => ({
-      params: { slug: entry.id.replace(/^(pt\/)/, '') },
-      props: { entry },
-    }));
+  const notes = await getPublishedNotes('pt');
+  return notes.map((entry) => ({
+    params: { slug: stripLocaleSlug(entry.id) },
+    props: { entry },
+  }));
 }
 
 const { entry } = Astro.props;

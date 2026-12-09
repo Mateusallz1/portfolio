@@ -1,56 +1,42 @@
 ---
-import { getCollection } from 'astro:content';
-import { toCleanMusicSlug } from '../data/musicTracks';
-
 interface Props {
   lang: 'pt' | 'en';
 }
 
 const { lang } = Astro.props;
 
-const allArticles = await getCollection('articles');
-const allNotes = await getCollection('notes');
-const allMusic = await getCollection('music', (entry) => !entry.data.draft);
-
-const localIndex = [
-  ...allArticles.map((a) => {
-    const slug = a.id.replace(/^(pt\/|en\/)/, '').replace(/\.(md|mdx)$/, '');
-    return {
-      type: a.data.lang === 'pt' ? 'Artigo' : 'Article',
-      title: a.data.title,
-      description: a.data.description,
-      url: `/${a.data.lang}/blog/${slug}`,
-      tags: a.data.tags,
-      lang: a.data.lang,
-    };
-  }),
-  ...allNotes.map((n) => {
-    const slug = n.id.replace(/^(pt\/|en\/)/, '').replace(/\.(md|mdx)$/, '');
-    return {
-      type: `Nota (${n.data.category})`,
-      title: n.data.title,
-      description: `Anotação / Snippet sobre ${n.data.category}`,
-      url: `/${n.data.lang}/${n.data.lang === 'pt' ? 'notas' : 'notes'}/${slug}`,
-      tags: n.data.tags,
-      lang: n.data.lang,
-    };
-  }),
-  ...allMusic.map((m) => {
-    const slug = toCleanMusicSlug(m.id);
-    return {
-      type: m.data.track === 'contrabaixo' ? 'Música · Contrabaixo' : 'Música · Teoria',
-      title: m.data.title,
-      description: m.data.description,
-      url: `/${m.data.lang}/musica/${slug}`,
-      tags: m.data.tags,
-      lang: m.data.lang,
-    };
-  }),
-];
-
-const placeholderText = lang === 'pt'
-  ? 'Buscar artigos, notas, Django, uv...'
-  : 'Search articles, notes, Django, uv...';
+const labels =
+  lang === 'pt'
+    ? {
+        triggerTitle: 'Buscar no site (Ctrl + K)',
+        triggerText: 'Buscar',
+        dialogLabel: 'Busca no site',
+        placeholder: 'Buscar artigos, notas, Django, uv...',
+        closeLabel: 'Fechar busca',
+        emptyHint: 'Digite algo para buscar artigos, comandos ou notas.',
+        noResults: 'Nenhum resultado encontrado.',
+        loadError: 'Não foi possível carregar o índice de busca.',
+        footerLabel: 'Busca instantânea',
+        navHint: '↑↓ navegar',
+        selectHint: '↵ selecionar',
+        closeHint: 'esc fechar',
+        openHint: '↵ abrir',
+      }
+    : {
+        triggerTitle: 'Search site (Ctrl + K)',
+        triggerText: 'Search',
+        dialogLabel: 'Site search',
+        placeholder: 'Search articles, notes, Django, uv...',
+        closeLabel: 'Close search',
+        emptyHint: 'Type something to search articles, notes or commands.',
+        noResults: 'No results found.',
+        loadError: 'Unable to load the search index.',
+        footerLabel: 'Instant search',
+        navHint: '↑↓ navigate',
+        selectHint: '↵ select',
+        closeHint: 'esc close',
+        openHint: '↵ open',
+      };
 ---
 
 <!-- Search Trigger Button (for Header) -->
@@ -58,247 +44,343 @@ const placeholderText = lang === 'pt'
   id="search-trigger"
   type="button"
   class="btn btn-ghost btn-xs font-mono text-[11px] border border-base-content/15 text-base-content/70 hover:text-base-content hover:border-base-content/40 px-2 flex items-center gap-1.5 transition-colors"
-  title={lang === 'pt' ? 'Buscar no site (Ctrl + K)' : 'Search site (Ctrl + K)'}
+  title={labels.triggerTitle}
+  aria-haspopup="dialog"
+  aria-controls="search-dialog"
 >
-  <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+  <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
   </svg>
-  <span class="hidden sm:inline">{lang === 'pt' ? 'Buscar' : 'Search'}</span>
-  <kbd class="hidden sm:inline-block px-1 py-0.2 rounded bg-base-200 border border-base-content/15 text-[10px] text-base-content/50">⌘K</kbd>
+  <span class="hidden sm:inline">{labels.triggerText}</span>
+  <kbd class="kbd kbd-xs hidden sm:inline-flex bg-base-200 border-base-content/15 text-[10px] text-base-content/60">⌘K</kbd>
 </button>
 
-<!-- Search Modal Backdrop & Dialog -->
-<div
+<!-- Native Modal Dialog (daisyUI modal + light dismiss) -->
+<dialog
   id="search-dialog"
-  class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm p-3 sm:p-6 md:p-20 flex justify-center items-start animate-fade"
-  role="dialog"
-  aria-modal="true"
-  aria-label={lang === 'pt' ? 'Busca no site' : 'Site search'}
+  class="modal modal-top sm:modal-middle"
+  closedby="any"
+  aria-label={labels.dialogLabel}
+  data-lang={lang}
+  data-empty-hint={labels.emptyHint}
+  data-no-results={labels.noResults}
+  data-load-error={labels.loadError}
+  data-open-hint={labels.openHint}
 >
-  <div
-    class="w-full max-w-xl bg-base-100 border border-base-content/20 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
-    id="search-container"
-  >
+  <div class="modal-box w-full max-w-xl p-0 bg-base-100 border border-base-content/20 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] mt-4 sm:mt-0">
     <!-- Search Input Header -->
     <div class="flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 sm:py-3.5 border-b border-base-content/10">
-      <svg class="w-4 h-4 text-base-content/50 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg class="w-4 h-4 text-base-content/50 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
       </svg>
       <input
         id="search-input"
         type="search"
+        autofocus
         autocomplete="off"
         spellcheck="false"
-        placeholder={placeholderText}
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="search-results"
+        aria-autocomplete="list"
+        placeholder={labels.placeholder}
         class="w-full bg-transparent text-sm text-base-content placeholder:text-base-content/40 outline-none font-sans"
       />
-      <kbd class="text-[10px] font-mono text-base-content/40 px-1.5 py-0.5 rounded border border-base-content/15 shrink-0">
-        ESC
-      </kbd>
+      <form method="dialog" class="shrink-0">
+        <button
+          type="submit"
+          class="btn btn-ghost btn-xs font-mono text-[10px] text-base-content/60 border border-base-content/15 px-1.5"
+          aria-label={labels.closeLabel}
+        >
+          ESC
+        </button>
+      </form>
     </div>
 
     <!-- Search Results List -->
     <div
       id="search-results"
-      class="overflow-y-auto p-2 divide-y divide-base-content/5 space-y-1 text-sm font-sans"
+      role="listbox"
+      aria-label={labels.dialogLabel}
+      class="overflow-y-auto p-2 space-y-1 text-sm font-sans"
     >
-      <div id="search-empty" class="py-8 text-center text-xs font-mono text-base-content/40">
-        {lang === 'pt' ? 'Digite algo para buscar artigos, comandos ou notas.' : 'Type something to search articles, notes or commands.'}
+      <div class="py-8 text-center text-xs font-mono text-base-content/40">
+        {labels.emptyHint}
       </div>
     </div>
 
     <!-- Modal Footer Hint -->
     <div class="px-3 sm:px-4 py-2 bg-base-200/50 border-t border-base-content/10 flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-base-content/50">
-      <span class="truncate">{lang === 'pt' ? 'Navegação rápida' : 'Instant search'}</span>
+      <span class="truncate">{labels.footerLabel}</span>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span class="hidden sm:inline">↑↓ navegar</span>
-        <span class="hidden sm:inline">↵ selecionar</span>
-        <span>esc fechar</span>
+        <span class="hidden sm:inline">{labels.navHint}</span>
+        <span class="hidden sm:inline">{labels.selectHint}</span>
+        <span>{labels.closeHint}</span>
       </div>
     </div>
   </div>
-</div>
 
-<!-- Embedded Data for Local Fallback Search -->
-<script is:inline define:vars={{ localIndex, lang }}>
-  window.__SEARCH_INDEX__ = localIndex;
-  window.__SEARCH_LANG__ = lang;
-</script>
+  <!-- Universal backdrop light-dismiss (including Safari without closedby) -->
+  <form method="dialog" class="modal-backdrop">
+    <button type="submit">{labels.closeLabel}</button>
+  </form>
+</dialog>
 
 <script>
-  function setupSearch() {
-    const trigger = document.getElementById('search-trigger');
-    const dialog = document.getElementById('search-dialog');
+  interface SearchItem {
+    type: string;
+    title: string;
+    description: string;
+    url: string;
+    tags: string[];
+    lang: 'pt' | 'en';
+  }
+
+  // Module-scoped cache survives Astro ClientRouter view transitions
+  let cachedIndex: SearchItem[] | null = null;
+  let indexRequest: Promise<SearchItem[]> | null = null;
+  let activeIndex = -1;
+  let globalKeybound = false;
+
+  async function loadSearchIndex(): Promise<SearchItem[]> {
+    if (cachedIndex) return cachedIndex;
+    if (!indexRequest) {
+      indexRequest = fetch('/search-index.json')
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json() as Promise<SearchItem[]>;
+        })
+        .then((items) => {
+          cachedIndex = items;
+          return items;
+        })
+        .catch((err) => {
+          indexRequest = null;
+          throw err;
+        });
+    }
+    return indexRequest;
+  }
+
+  function getSearchElements() {
+    const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
     const input = document.getElementById('search-input') as HTMLInputElement | null;
-    const resultsContainer = document.getElementById('search-results');
+    const results = document.getElementById('search-results');
+    const trigger = document.getElementById('search-trigger');
+    return { dialog, input, results, trigger };
+  }
 
-    const searchData: Array<{
-      type: string;
-      title: string;
-      description: string;
-      url: string;
-      tags: string[];
-      lang: string;
-    }> = (window as any).__SEARCH_INDEX__ || [];
+  function renderStatusMessage(results: HTMLElement, message: string) {
+    results.replaceChildren();
+    const msg = document.createElement('div');
+    msg.className = 'py-8 text-center text-xs font-mono text-base-content/50';
+    msg.textContent = message;
+    results.appendChild(msg);
+  }
 
-    let pagefind: any = null;
-
-    // Try loading production Pagefind if available
-    async function loadPagefind() {
-      if (pagefind) return pagefind;
-      // In local dev mode, use the instant local index
-      if (import.meta.env.DEV) return null;
-      try {
-        const importPath = '/pagefind/pagefind.js';
-        const dynamicImport = new Function('path', 'return import(path)');
-        const pf = await dynamicImport(importPath);
-        await pf.init();
-        pagefind = pf;
-        return pf;
-      } catch (e) {
-        return null;
-      }
+  function updateActiveOption(
+    input: HTMLInputElement,
+    results: HTMLElement,
+    nextIndex: number
+  ) {
+    const options = Array.from(
+      results.querySelectorAll<HTMLAnchorElement>('a[role="option"]')
+    );
+    if (options.length === 0) {
+      activeIndex = -1;
+      input.removeAttribute('aria-activedescendant');
+      return;
     }
 
-    function openModal() {
-      dialog?.classList.remove('hidden');
-      setTimeout(() => input?.focus(), 50);
-      loadPagefind();
-    }
+    const bounded = ((nextIndex % options.length) + options.length) % options.length;
+    activeIndex = bounded;
 
-    function closeModal() {
-      dialog?.classList.add('hidden');
-      if (input) input.value = '';
-      renderEmpty();
-    }
-
-    function renderEmpty() {
-      if (resultsContainer) {
-        resultsContainer.innerHTML = `
-          <div class="py-8 text-center text-xs font-mono text-base-content/40">
-            ${(window as any).__SEARCH_LANG__ === 'pt' ? 'Digite algo para buscar artigos, comandos ou notas.' : 'Type something to search articles, notes or commands.'}
-          </div>
-        `;
-      }
-    }
-
-    async function handleSearch(query: string) {
-      const q = query.trim().toLowerCase();
-      if (!q) {
-        renderEmpty();
-        return;
-      }
-
-      // Check if pagefind is available
-      const pf = await loadPagefind();
-      if (pf) {
-        try {
-          const search = await pf.search(q);
-          const results = await Promise.all(search.results.slice(0, 8).map((r: any) => r.data()));
-          
-          if (results.length === 0) {
-            renderNoResults();
-            return;
-          }
-
-          renderResults(results.map((r: any) => ({
-            type: r.meta?.title?.includes('·') ? r.meta.title.split('·')[1].trim() : 'Artigo',
-            title: r.meta?.title || 'Documento',
-            description: r.excerpt || '',
-            url: r.url,
-            isPagefind: true
-          })));
-          return;
-        } catch (e) {
-          // fallback to local index
-        }
-      }
-
-      // Fallback local search
-      const filtered = searchData.filter((item) => {
-        return (
-          item.title.toLowerCase().includes(q) ||
-          item.description.toLowerCase().includes(q) ||
-          item.tags.some((t) => t.toLowerCase().includes(q)) ||
-          item.type.toLowerCase().includes(q)
-        );
-      }).slice(0, 8);
-
-      if (filtered.length === 0) {
-        renderNoResults();
-        return;
-      }
-
-      renderResults(filtered);
-    }
-
-    function renderNoResults() {
-      if (resultsContainer) {
-        resultsContainer.innerHTML = `
-          <div class="py-8 text-center text-xs font-mono text-base-content/40">
-            ${(window as any).__SEARCH_LANG__ === 'pt' ? 'Nenhum resultado encontrado.' : 'No results found.'}
-          </div>
-        `;
-      }
-    }
-
-    function renderResults(items: any[]) {
-      if (!resultsContainer) return;
-
-      resultsContainer.innerHTML = items.map((item, index) => {
-        return `
-          <a
-            href="${item.url}"
-            class="search-item block p-3 rounded-lg hover:bg-base-200/80 transition-colors group ${index === 0 ? 'bg-base-200/40' : ''}"
-            data-index="${index}"
-          >
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-[11px] font-mono text-base-content/50 uppercase tracking-wider">
-                ${item.type}
-              </span>
-              <span class="text-[11px] font-mono text-base-content/30 group-hover:text-base-content/60">
-                ↵ abrir
-              </span>
-            </div>
-            <h4 class="text-sm font-semibold text-base-content group-hover:text-primary transition-colors">
-              ${item.title}
-            </h4>
-            <p class="text-xs text-base-content/70 mt-1 line-clamp-1 leading-relaxed">
-              ${item.description}
-            </p>
-          </a>
-        `;
-      }).join('');
-    }
-
-    // Event Listeners
-    trigger?.addEventListener('click', openModal);
-
-    dialog?.addEventListener('click', (e) => {
-      if (e.target === dialog) closeModal();
+    options.forEach((el, idx) => {
+      const isSelected = idx === activeIndex;
+      el.setAttribute('aria-selected', String(isSelected));
+      el.classList.toggle('bg-base-200', isSelected);
+      el.classList.toggle('border-base-content/15', isSelected);
+      el.classList.toggle('border-transparent', !isSelected);
     });
 
-    input?.addEventListener('input', (e) => {
-      handleSearch((e.target as HTMLInputElement).value);
+    const activeEl = options[activeIndex];
+    input.setAttribute('aria-activedescendant', activeEl.id);
+    activeEl.scrollIntoView({ block: 'nearest' });
+  }
+
+  function renderResults(
+    dialog: HTMLDialogElement,
+    input: HTMLInputElement,
+    results: HTMLElement,
+    items: SearchItem[]
+  ) {
+    const activeLang = dialog.dataset.lang || 'pt';
+    const openHintText = dialog.dataset.openHint || '↵';
+    const fragment = document.createDocumentFragment();
+
+    items.forEach((item, index) => {
+      const link = document.createElement('a');
+      link.id = `search-option-${index}`;
+      link.role = 'option';
+      link.href = item.url;
+      link.className =
+        'search-item block p-3 rounded-lg border border-transparent hover:bg-base-200/80 transition-colors group';
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'flex items-center justify-between gap-2 mb-1';
+
+      const leftMeta = document.createElement('div');
+      leftMeta.className = 'flex items-center gap-2 min-w-0';
+
+      const typeBadge = document.createElement('span');
+      typeBadge.className =
+        'text-[11px] font-mono text-base-content/60 uppercase tracking-wider truncate';
+      typeBadge.textContent = item.type;
+      leftMeta.appendChild(typeBadge);
+
+      if (item.lang !== activeLang) {
+        const langPill = document.createElement('span');
+        langPill.className = 'badge badge-xs badge-ghost font-mono uppercase';
+        langPill.textContent = item.lang;
+        leftMeta.appendChild(langPill);
+      }
+
+      const openHint = document.createElement('span');
+      openHint.className =
+        'text-[11px] font-mono text-base-content/40 group-hover:text-base-content/70 shrink-0';
+      openHint.textContent = openHintText;
+
+      metaRow.append(leftMeta, openHint);
+
+      const title = document.createElement('h4');
+      title.className =
+        'text-sm font-semibold text-base-content group-hover:text-primary transition-colors';
+      title.textContent = item.title;
+
+      const description = document.createElement('p');
+      description.className =
+        'text-xs text-base-content/70 mt-1 line-clamp-1 leading-relaxed';
+      description.textContent = item.description;
+
+      link.append(metaRow, title, description);
+      link.addEventListener('click', () => {
+        dialog.close();
+      });
+
+      fragment.appendChild(link);
     });
 
-    // Keyboard Shortcuts (Cmd+K / Ctrl+K / Esc)
+    results.replaceChildren(fragment);
+    updateActiveOption(input, results, 0);
+  }
+
+  function openSearchDialog() {
+    const { dialog, input } = getSearchElements();
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    input?.focus();
+    loadSearchIndex().catch(() => {});
+  }
+
+  function bindGlobalShortcutOnce() {
+    if (globalKeybound) return;
+    globalKeybound = true;
+
     window.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        const { dialog } = getSearchElements();
+        if (!dialog) return;
         e.preventDefault();
-        if (dialog?.classList.contains('hidden')) {
-          openModal();
+        if (dialog.open) {
+          dialog.close();
         } else {
-          closeModal();
+          openSearchDialog();
         }
-      }
-
-      if (e.key === 'Escape' && !dialog?.classList.contains('hidden')) {
-        closeModal();
       }
     });
   }
 
-  setupSearch();
-  document.addEventListener('astro:after-swap', setupSearch);
+  function setupSearch() {
+    bindGlobalShortcutOnce();
+
+    const { dialog, input, results, trigger } = getSearchElements();
+    if (!dialog || !input || !results || !trigger) return;
+    if (dialog.dataset.initialized === 'true') return;
+    dialog.dataset.initialized = 'true';
+
+    const emptyHint = dialog.dataset.emptyHint || '';
+    const noResultsMsg = dialog.dataset.noResults || '';
+    const loadErrorMsg = dialog.dataset.loadError || '';
+    const activeLang = (dialog.dataset.lang as 'pt' | 'en') || 'pt';
+
+    trigger.addEventListener('click', openSearchDialog);
+
+    dialog.addEventListener('close', () => {
+      input.value = '';
+      activeIndex = -1;
+      input.removeAttribute('aria-activedescendant');
+      renderStatusMessage(results, emptyHint);
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        activeIndex = -1;
+        input.removeAttribute('aria-activedescendant');
+        renderStatusMessage(results, emptyHint);
+        return;
+      }
+
+      try {
+        const index = await loadSearchIndex();
+        const matches = index
+          .filter(
+            (item) =>
+              item.title.toLowerCase().includes(q) ||
+              item.description.toLowerCase().includes(q) ||
+              item.tags.some((tag) => tag.toLowerCase().includes(q)) ||
+              item.type.toLowerCase().includes(q)
+          )
+          .sort((a, b) => {
+            const aSame = a.lang === activeLang ? 0 : 1;
+            const bSame = b.lang === activeLang ? 0 : 1;
+            return aSame - bSame;
+          })
+          .slice(0, 8);
+
+        if (matches.length === 0) {
+          activeIndex = -1;
+          input.removeAttribute('aria-activedescendant');
+          renderStatusMessage(results, noResultsMsg);
+          return;
+        }
+
+        renderResults(dialog, input, results, matches);
+      } catch {
+        activeIndex = -1;
+        input.removeAttribute('aria-activedescendant');
+        renderStatusMessage(results, loadErrorMsg);
+      }
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        updateActiveOption(input, results, activeIndex + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        updateActiveOption(input, results, activeIndex - 1);
+      } else if (e.key === 'Enter' && activeIndex >= 0) {
+        const options = results.querySelectorAll<HTMLAnchorElement>('a[role="option"]');
+        const activeOption = options[activeIndex];
+        if (activeOption) {
+          e.preventDefault();
+          dialog.close();
+          activeOption.click();
+        }
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupSearch);
 </script>

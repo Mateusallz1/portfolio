@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 /**
@@ -83,8 +84,8 @@ const projects = defineCollection({
         .array(z.string())
         .min(1, 'Pelo menos uma tecnologia deve ser listada.'),
       metrics: z.array(z.string()).optional(),
-      githubUrl: z.string().url('A URL do GitHub deve ser um link HTTP/HTTPS válido.').optional(),
-      liveUrl: z.string().url('A URL em produção deve ser um link HTTP/HTTPS válido.').optional(),
+      githubUrl: z.url('A URL do GitHub deve ser um link HTTP/HTTPS válido.').optional(),
+      liveUrl: z.url('A URL em produção deve ser um link HTTP/HTTPS válido.').optional(),
       coverImage: image().optional(),
     }),
 });

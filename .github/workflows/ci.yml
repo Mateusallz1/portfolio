@@ -31,5 +31,14 @@ jobs:
       - name: Astro & TypeScript integrity check
         run: npm run check
 
-      - name: Compile static assets & Pagefind search index
+      - name: Compile static assets & search index
         run: npm run build
+
+      - name: Verify generated build artifacts
+        run: |
+          test -f dist/pt/index.html
+          test -f dist/en/index.html
+          test -f dist/search-index.json
+          test -f dist/rss.xml
+          test -f dist/sitemap-index.xml
+          test ! -d dist/pt/partiu-parnaiba

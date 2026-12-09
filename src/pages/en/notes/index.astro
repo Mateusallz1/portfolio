@@ -2,13 +2,10 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import NoteCard from '../../../components/NoteCard.astro';
 import { profile } from '../../../data/profile';
-import { getCollection } from 'astro:content';
+import { getPublishedNotes } from '../../../lib/content';
 
 const lang = 'en';
-const allNotes = await getCollection('notes');
-const enNotes = allNotes
-  .filter((n) => n.data.lang === lang)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const enNotes = await getPublishedNotes(lang);
 
 // Unique categories
 const categories = Array.from(new Set(enNotes.map((n) => n.data.category)));
@@ -30,22 +27,75 @@ const categories = Array.from(new Set(enNotes.map((n) => n.data.category)));
       Quick notes, daily debugging fixes, cheatsheets, and concise software engineering takeaways.
     </p>
 
-    <!-- Category filter pills -->
-    <div class="flex flex-wrap gap-2 pt-6">
-      <span class="badge badge-sm badge-primary font-mono text-xs">
+    <!-- Interactive Category Filter Pills -->
+    <div
+      id="notes-category-filters"
+      role="group"
+      aria-label="Filter notes by category"
+      class="flex flex-wrap gap-2 pt-6"
+    >
+      <button
+        type="button"
+        data-category-filter="all"
+        aria-pressed="true"
+        class="btn btn-xs btn-primary font-mono text-xs"
+      >
         All ({enNotes.length})
-      </span>
+      </button>
       {categories.map((cat) => (
-        <span class="badge badge-sm badge-ghost font-mono text-xs">
+        <button
+          type="button"
+          data-category-filter={cat}
+          aria-pressed="false"
+          class="btn btn-xs btn-ghost border border-base-content/15 font-mono text-xs"
+        >
           {cat}
-        </span>
+        </button>
       ))}
     </div>
   </div>
 
-  <div class="py-8 flex flex-col gap-3 min-w-0">
+  <div id="notes-list" class="py-8 flex flex-col gap-3 min-w-0">
     {enNotes.map((note) => (
       <NoteCard note={note} lang={lang} />
     ))}
   </div>
 </BaseLayout>
+
+<script>
+  function setupNoteFilters() {
+    const filterGroup = document.getElementById('notes-category-filters');
+    const list = document.getElementById('notes-list');
+    if (!filterGroup || !list || filterGroup.dataset.initialized === 'true') return;
+    filterGroup.dataset.initialized = 'true';
+
+    const buttons = Array.from(
+      filterGroup.querySelectorAll<HTMLButtonElement>('button[data-category-filter]')
+    );
+    const items = Array.from(list.querySelectorAll<HTMLElement>('[data-category]'));
+
+    function applyFilter(selected: string) {
+      buttons.forEach((btn) => {
+        const isActive = btn.dataset.categoryFilter === selected;
+        btn.setAttribute('aria-pressed', String(isActive));
+        btn.classList.toggle('btn-primary', isActive);
+        btn.classList.toggle('btn-ghost', !isActive);
+        btn.classList.toggle('border', !isActive);
+        btn.classList.toggle('border-base-content/15', !isActive);
+      });
+
+      items.forEach((item) => {
+        const matches = selected === 'all' || item.dataset.category === selected;
+        item.hidden = !matches;
+      });
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyFilter(btn.dataset.categoryFilter || 'all');
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupNoteFilters);
+</script>

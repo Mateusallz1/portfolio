@@ -2,13 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { profile } from '../../data/profile';
-import { getCollection } from 'astro:content';
+import { getProjects } from '../../lib/content';
 
 const lang = 'pt';
-const allProjects = await getCollection('projects');
-const ptProjects = allProjects
-  .filter((p) => p.data.lang === lang)
-  .sort((a, b) => a.data.order - b.data.order);
+const ptProjects = await getProjects(lang);
 ---
 
 <BaseLayout

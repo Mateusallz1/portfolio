@@ -1,14 +1,12 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { profile } from '../../../data/profile';
-import { MUSIC_TRACKS, toCleanMusicSlug } from '../../../data/musicTracks';
+import { MUSIC_TRACKS } from '../../../data/musicTracks';
+import { getPublishedMusic, stripLocaleSlug } from '../../../lib/content';
 
 export async function getStaticPaths() {
-  const entries = await getCollection(
-    'music',
-    (entry) => entry.data.lang === 'pt' && !entry.data.draft
-  );
+  const entries = await getPublishedMusic('pt');
 
   const sortedByTrack = new Map<string, CollectionEntry<'music'>[]>();
   for (const entry of entries) {
@@ -21,7 +19,7 @@ export async function getStaticPaths() {
   }
 
   return entries.map((entry) => {
-    const slug = toCleanMusicSlug(entry.id);
+    const slug = stripLocaleSlug(entry.id);
     const sameTrack = sortedByTrack.get(entry.data.track) ?? [];
     const idx = sameTrack.findIndex((item) => item.id === entry.id);
     const prevLesson = idx > 0 ? sameTrack[idx - 1] : null;
@@ -174,7 +172,7 @@ const formattedDate = new Intl.DateTimeFormat('pt-BR', {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {prevLesson ? (
           <a
-            href={`/pt/musica/${toCleanMusicSlug(prevLesson.id)}`}
+            href={`/pt/musica/${stripLocaleSlug(prevLesson.id)}`}
             data-astro-prefetch="hover"
             class="p-4 rounded-xl border border-base-content/15 hover:border-primary/40 bg-base-200/25 transition-colors flex flex-col gap-1"
           >
@@ -194,7 +192,7 @@ const formattedDate = new Intl.DateTimeFormat('pt-BR', {
 
         {nextLesson ? (
           <a
-            href={`/pt/musica/${toCleanMusicSlug(nextLesson.id)}`}
+            href={`/pt/musica/${stripLocaleSlug(nextLesson.id)}`}
             data-astro-prefetch="hover"
             class="p-4 rounded-xl border border-base-content/15 hover:border-primary/40 bg-base-200/25 transition-colors flex flex-col gap-1 sm:text-right"
           >
@@ -203,7 +201,7 @@ const formattedDate = new Intl.DateTimeFormat('pt-BR', {
           </a>
         ) : otherTrackEntry ? (
           <a
-            href={`/pt/musica/${toCleanMusicSlug(otherTrackEntry.id)}`}
+            href={`/pt/musica/${stripLocaleSlug(otherTrackEntry.id)}`}
             data-astro-prefetch="hover"
             class="p-4 rounded-xl border border-base-content/15 hover:border-primary/40 bg-base-200/25 transition-colors flex flex-col gap-1 sm:text-right"
           >

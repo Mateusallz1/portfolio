@@ -36,6 +36,4 @@ export const ORDERED_MUSIC_TRACKS: MusicTrackMeta[] = Object.values(MUSIC_TRACKS
   (a, b) => a.order - b.order
 );
 
-export function toCleanMusicSlug(id: string): string {
-  return id.replace(/^(pt\/|en\/)/, '').replace(/\.(md|mdx)$/, '');
-}
+export { stripLocaleSlug as toCleanMusicSlug } from '../lib/content';

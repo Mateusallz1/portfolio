@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { profile } from '../../data/profile';
+import { buildWhatsappUrl, profile } from '../../data/profile';
 
 const lang = 'pt';
 ---
@@ -26,7 +26,7 @@ const lang = 'pt';
   <!-- Services Grid -->
   <div class="py-10 grid grid-cols-1 md:grid-cols-3 gap-6">
     {profile.services.map((service) => (
-      <div class="glass-panel glow-hover rounded-xl p-5 sm:p-6 flex flex-col justify-between border border-base-content/10 min-w-0">
+      <div class="card card-border bg-base-200/30 border-base-content/10 hover:border-primary/40 transition-colors p-5 sm:p-6 flex flex-col justify-between min-w-0">
         <div>
           <span class="badge badge-sm badge-primary badge-soft font-mono mb-4">
             {service.badge}
@@ -55,7 +55,7 @@ const lang = 'pt';
 
         <div class="pt-6 mt-6 border-t border-base-content/10">
           <a
-            href={`${profile.whatsappUrl}&text=Ol%C3%A1%20Mateus!%20Gostaria%20de%20conversar%20sobre%20o%20servi%C3%A7o:%20${encodeURIComponent(service.title)}`}
+            href={buildWhatsappUrl(`Olá Mateus! Gostaria de conversar sobre o serviço: ${service.title}`)}
             target="_blank"
             rel="noopener noreferrer"
             class="btn btn-sm btn-outline btn-block gap-2 font-medium"
@@ -74,7 +74,7 @@ const lang = 'pt';
       Como Funciona o Processo de Trabalho
     </h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="glass-panel rounded-lg p-4 sm:p-5">
+      <div class="card card-border bg-base-200/30 border-base-content/10 p-4 sm:p-5">
         <span class="font-mono text-xs text-primary font-bold block mb-1">01 / Diagnóstico</span>
         <h3 class="text-sm font-bold text-base-content mb-2 break-words">Alinhamento Inicial</h3>
         <p class="text-xs text-base-content/70 leading-relaxed break-words">
@@ -82,7 +82,7 @@ const lang = 'pt';
         </p>
       </div>
 
-      <div class="glass-panel rounded-lg p-4 sm:p-5">
+      <div class="card card-border bg-base-200/30 border-base-content/10 p-4 sm:p-5">
         <span class="font-mono text-xs text-primary font-bold block mb-1">02 / Proposta</span>
         <h3 class="text-sm font-bold text-base-content mb-2 break-words">Escopo & Arquitetura</h3>
         <p class="text-xs text-base-content/70 leading-relaxed break-words">
@@ -90,7 +90,7 @@ const lang = 'pt';
         </p>
       </div>
 
-      <div class="glass-panel rounded-lg p-4 sm:p-5">
+      <div class="card card-border bg-base-200/30 border-base-content/10 p-4 sm:p-5">
         <span class="font-mono text-xs text-primary font-bold block mb-1">03 / Execução</span>
         <h3 class="text-sm font-bold text-base-content mb-2 break-words">Desenvolvimento Ágil</h3>
         <p class="text-xs text-base-content/70 leading-relaxed break-words">
@@ -98,7 +98,7 @@ const lang = 'pt';
         </p>
       </div>
 
-      <div class="glass-panel rounded-lg p-4 sm:p-5">
+      <div class="card card-border bg-base-200/30 border-base-content/10 p-4 sm:p-5">
         <span class="font-mono text-xs text-primary font-bold block mb-1">04 / Entrega</span>
         <h3 class="text-sm font-bold text-base-content mb-2 break-words">Deploy & Handoff</h3>
         <p class="text-xs text-base-content/70 leading-relaxed break-words">
@@ -114,7 +114,7 @@ const lang = 'pt';
       Perguntas Frequentes (FAQ)
     </h2>
     <div class="space-y-4 max-w-2xl">
-      <div class="glass-panel rounded-lg p-4 sm:p-5">
+      <div class="card card-border bg-base-200/30 border-base-content/10 p-4 sm:p-5">
         <h3 class="text-sm font-bold text-base-content mb-1 break-words">
           Qual é o modelo de contratação?
         </h3>
@@ -123,7 +123,7 @@ const lang = 'pt';
         </p>
       </div>
 
-      <div class="glass-panel rounded-lg p-4 sm:p-5">
+      <div class="card card-border bg-base-200/30 border-base-content/10 p-4 sm:p-5">
         <h3 class="text-sm font-bold text-base-content mb-1 break-words">
           Você emite nota fiscal?
         </h3>
@@ -132,7 +132,7 @@ const lang = 'pt';
         </p>
       </div>
 
-      <div class="glass-panel rounded-lg p-4 sm:p-5">
+      <div class="card card-border bg-base-200/30 border-base-content/10 p-4 sm:p-5">
         <h3 class="text-sm font-bold text-base-content mb-1 break-words">
           Como acompanho o andamento do projeto?
         </h3>

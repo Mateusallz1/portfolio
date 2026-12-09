@@ -1,20 +1,17 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
 import { profile } from '../../data/profile';
+import { getPublishedArticles, stripLocaleSlug } from '../../lib/content';
 import type { APIContext } from 'astro';
 
 export async function GET(context: APIContext) {
-  const articles = await getCollection('articles');
-  const enArticles = articles
-    .filter((a) => a.data.lang === 'en')
-    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  const enArticles = await getPublishedArticles('en');
 
   return rss({
     title: `${profile.name} · Engineering Deep Dives (EN)`,
     description: profile.bio.en,
     site: context.site?.toString() || 'https://gonzatools.com.br',
     items: enArticles.map((article) => {
-      const slug = article.id.replace(/^(en\/)/, '').replace(/\.(md|mdx)$/, '');
+      const slug = stripLocaleSlug(article.id);
       return {
         title: article.data.title,
         pubDate: article.data.pubDate,
